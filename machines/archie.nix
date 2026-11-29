@@ -4,6 +4,7 @@
   pkgs,
   self,
   codex-cli-nix,
+  nixpkgs-unstable,
   ...
 }:
 {
@@ -20,6 +21,13 @@
     ../programs/apps/flatpak.nix
     ../programs/cachix.nix
     ../programs/apps/codex.nix
+  ];
+
+  # Use unstable's QLC+ 5 package and its dependencies together.
+  nixpkgs.overlays = [
+    (final: prev: {
+      qlcplus = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.qlcplus;
+    })
   ];
 
   services.logind.settings.Login.HandlePowerKey = "hibernate";
