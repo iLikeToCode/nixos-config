@@ -148,7 +148,6 @@
     prismlauncher
     udiskie
     thunar
-    jetbrains.rider
     dotnet-sdk_10
     dotnet-sdk_9
     arduino-ide
