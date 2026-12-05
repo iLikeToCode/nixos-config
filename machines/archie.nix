@@ -154,7 +154,7 @@
     seahorse
     prismlauncher
     udiskie
-    thunar
+    kdePackages.dolphin
     dotnet-sdk_10
     dotnet-sdk_9
     arduino-ide
