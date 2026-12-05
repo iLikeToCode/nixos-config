@@ -8,9 +8,13 @@
     flake-utils.url = "github:numtide/flake-utils";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
-    { self, nixpkgs, home-manager, flake-utils, nixos-hardware, codex-cli-nix, ... }@attrs:
+    { self, nixpkgs, home-manager, flake-utils, nixos-hardware, codex-cli-nix, lanzaboote ... }@attrs:
     let
       eachSystem = nixpkgs.lib.genAttrs [ "x86_64-linux" ];
 
