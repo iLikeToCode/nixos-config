@@ -10,7 +10,7 @@
     acpi
     pulseaudio
     self.packages.${pkgs.stdenv.hostPlatform.system}.feh
-    gcr
+    gcr_4
     autorandr
     kdePackages.polkit-kde-agent-1
     xrandr
