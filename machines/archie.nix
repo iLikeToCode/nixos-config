@@ -141,7 +141,6 @@
     pavucontrol
     piper-tts
     qlcplus
-    self.packages.${pkgs.stdenv.hostPlatform.system}.dmxtotalcontrol
     whatsapp-electron
     usbutils
     pciutils
