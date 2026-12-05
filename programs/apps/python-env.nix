@@ -7,14 +7,6 @@ let
   pkgs' = import pkgs.path {
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
-
-    overlays = [
-      (final: prev: {
-        opencv = prev.opencv.override {
-          enableGtk3 = true;
-        };
-      })
-    ];
   };
 
 in
@@ -23,8 +15,7 @@ pkgs'.python313.withPackages (ps: with ps; [
   torch
   torchvision
   torchaudio
-
-  opencv4
+  
   facenet-pytorch
   dlib
   insightface
