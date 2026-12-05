@@ -1,10 +1,18 @@
-{ pkgs, lib, self, ... }:
+{ pkgs, lib, self, lanzaboote, ... }:
 {
   imports = [
     ./archie.nix
     ../programs/apps/discord.nix
     ../programs/desktop/i3.nix
   ];
+
+  environment.systemPackages = [ pkgs.sbctl ];
+
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+  };
+  boot.loader.efi.canTouchEfiVariables = true;
 
   networking.nat.enable = true;
   networking.nat.externalInterface = "enp5s0";

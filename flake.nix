@@ -14,7 +14,7 @@
     };
   };
   outputs =
-    { self, nixpkgs, home-manager, flake-utils, nixos-hardware, codex-cli-nix, lanzaboote ... }@attrs:
+    { self, nixpkgs, home-manager, flake-utils, nixos-hardware, codex-cli-nix, lanzaboote, ... }@attrs:
     let
       eachSystem = nixpkgs.lib.genAttrs [ "x86_64-linux" ];
 

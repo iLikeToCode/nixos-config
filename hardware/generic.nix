@@ -1,4 +1,4 @@
-{ config, lib, pkgs, modulesPath, lanzaboote, ... }:
+{ config, lib, pkgs, modulesPath, ... }:
 
 {
   imports =
@@ -9,15 +9,8 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
-  environment.systemPackages = [ pkgs.sbctl ];
 
-  boot.loader.systemd-boot.enable = lib.mkForce false;
-
-  boot.lanzaboote = {
-    enable = true;
-    pkiBundle = "/var/lib/sbctl";
-  };
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.systemd-boot.enable = lib.mkDefault true;
 
   fileSystems."/" =
     { device = "/dev/disk/by-label/nixos";
