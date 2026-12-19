@@ -1,71 +1,61 @@
-{
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
+pkgs.python313.withPackages (
+  ps: with ps; [
+    torch
+    torchvision
+    torchaudio
 
-let
-  pkgs' = import pkgs.path {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
+    facenet-pytorch
+    dlib
+    insightface
 
-in
+    pygame
 
-pkgs'.python313.withPackages (ps: with ps; [
-  torch
-  torchvision
-  torchaudio
-  
-  facenet-pytorch
-  dlib
-  insightface
+    flake8
+    rich
+    typer
+    click
+    loguru
+    python-dotenv
+    tqdm
+    humanize
+    attrs
+    pydantic
 
-  pygame
+    requests
+    httpx
+    aiohttp
+    beautifulsoup4
+    lxml
 
-  flake8
-  rich
-  typer
-  click
-  loguru
-  python-dotenv
-  tqdm
-  humanize
-  attrs
-  pydantic
+    numpy
+    pandas
+    scipy
+    scikit-learn
+    matplotlib
+    seaborn
+    tabulate
+    sympy
+    statsmodels
 
-  requests
-  httpx
-  aiohttp
-  beautifulsoup4
-  lxml
+    pytest
+    pytest-cov
+    hypothesis
+    black
+    ruff
+    mypy
+    tox
 
-  numpy
-  pandas
-  scipy
-  scikit-learn
-  matplotlib
-  seaborn
-  tabulate
-  sympy
-  statsmodels
+    pyyaml
+    tomli
+    toml
+    orjson
+    msgpack
+    jsonschema
+    openpyxl
+    pillow
 
-  pytest
-  pytest-cov
-  hypothesis
-  black
-  ruff
-  mypy
-  tox
-
-  pyyaml
-  tomli
-  toml
-  orjson
-  msgpack
-  jsonschema
-  openpyxl
-  pillow
-
-  psutil
-  watchdog
-])
+    psutil
+    watchdog
+  ]
+)

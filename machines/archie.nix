@@ -3,7 +3,6 @@
   lib,
   pkgs,
   self,
-  codex-cli-nix,
   nixpkgs-unstable,
   ...
 }:
@@ -12,22 +11,13 @@
     ../hardware/generic.nix
     ../programs/apps/firefox.nix
     ../programs/apps/vscode.nix
-    ../programs/apps/python.nix
+    ../programs/desktop/kde.nix
     ../programs/git.nix
     ../programs/zsh.nix
     ../programs/virtualisation.nix
-    ../programs/apps/node.nix
     ../programs/networking.nix
-    ../programs/apps/flatpak.nix
     ../programs/cachix.nix
     ../programs/apps/codex.nix
-  ];
-
-  # Use unstable's QLC+ 5 package and its dependencies together.
-  nixpkgs.overlays = [
-    (final: prev: {
-      qlcplus = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.qlcplus;
-    })
   ];
 
   services.logind.settings.Login.HandlePowerKey = "hibernate";
@@ -35,10 +25,12 @@
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   boot.binfmt.registrations."aarch64-linux".fixBinary = true;
 
-  swapDevices = [{
-    device = "/swapfile";
-    size = 16 * 1024;
-  }];
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 16 * 1024;
+    }
+  ];
 
   services.avahi = {
     enable = true;
@@ -70,10 +62,9 @@
     ];
   };
 
-
   system.autoUpgrade = {
     enable = true;
-    flake = self.outPath;
+    flake = "git+https://github.com/iLikeToCode/nixos-config#${lib.toLower config.networking.hostName}";
     dates = "03:00";
   };
 
@@ -89,14 +80,23 @@
   users.users.archie = {
     description = "Archie Hurst";
     isNormalUser = true;
-    extraGroups = [ "dialout" "networkmanager" "wheel" "disk" "storage" ];
+    extraGroups = [
+      "dialout"
+      "networkmanager"
+      "wheel"
+      "disk"
+      "storage"
+    ];
   };
 
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
 
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = ["nix-command" "flakes"];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   nix.settings.trusted-users = [ "archie" ];
 
   time.timeZone = "Europe/London";
@@ -107,8 +107,6 @@
     useXkbConfig = true;
   };
 
-  services.blueman.enable = true;
-
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
@@ -118,55 +116,65 @@
   programs.gamemode.enable = true;
 
   environment.systemPackages = with pkgs; [
-    vim
-    wget
-    proton-vpn
-    freeplane
-    blender
-    element-desktop
-    vlc
-    wine64Packages.full
-    cifs-utils
-    rustup
-    rust-analyzer
-    self.packages.x86_64-linux.mongodb-compass
-    slack
-    slack-term
-    trayscale
-    btop
-    virt-viewer
-    spotifywm
-    libreoffice
-    kdePackages.krdc
-    pavucontrol
-    piper-tts
-    qlcplus
-    whatsapp-electron
-    usbutils
-    pciutils
-    netflix
-    teams-for-linux
-    p3x-onenote
+    # Development
+    arduino-cli
+    arduino-ide
+    dotnet-sdk_9
+    dotnet-sdk_10
+    nodejs
     ollama
     opencode
-    ripgrep
+    pnpm
+    rust-analyzer
+    rustup
+    self.packages.x86_64-linux.mongodb-compass
+    self.packages.x86_64-linux.python-env
+
+    # Communication and productivity
+    element-desktop
+    freeplane
+    libreoffice
+    p3x-onenote
+    slack
+    slack-term
+    teams-for-linux
+    telegram-desktop
+    whatsapp-electron
+
+    # Design, media and games
+    blender
+    davinci-resolve
+    lorien
+    netflix
+    nixpkgs-unstable.legacyPackages.x86_64-linux.qlcplus
     openscad
-    seahorse
+    piper-tts
     prismlauncher
-    udiskie
-    kdePackages.dolphin
-    dotnet-sdk_10
-    dotnet-sdk_9
-    arduino-ide
-    arduino-cli
-    libimobiledevice
+    spotifywm
+    vlc
+    wine64Packages.full
+    xournalpp
+
+    # Networking and remote access
+    cifs-utils
+    kdePackages.krdc
+    proton-vpn
+    trayscale
+    virt-viewer
+
+    # System and device tools
+    btop
     idevicerestore
     ifuse
-    telegram-desktop
-    davinci-resolve
+    libimobiledevice
+    pavucontrol
+    pciutils
+    ripgrep
+    seahorse
+    usbutils
+    vim
+    wget
     xf86_input_wacom
-    lorien
-    xournalpp
   ];
 
   services.xserver.wacom.enable = true;
@@ -179,7 +187,6 @@
       Driver "wacom"
     EndSection
   '';
-
 
   environment.variables = {
     RUSTICL_ENABLE = "radeonsi";

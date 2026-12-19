@@ -1,10 +1,4 @@
-{ lib, ... }:
 {
-  imports = [
-    ./archie.nix
-    ../programs/desktop/i3.nix
-  ];
-
   hardware.enableRedistributableFirmware = true;
 
   systemd.targets.suspend.enable = false;
@@ -22,8 +16,6 @@
     options iwlwifi power_save=0
     options iwlwifi uapsd_disable=1
   '';
-
-  system.autoUpgrade.flake = lib.mkForce "git+https://github.com/iLikeToCode/nixos-config#ah-l";
 
   networking.hostName = "AH-L";
 }

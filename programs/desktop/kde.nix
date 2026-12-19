@@ -1,10 +1,16 @@
-{ pkgs, ... }:
-
 {
-    services.displayManager.sddm.enable = true;
-    services.desktopManager.plasma6.enable = true;
-    services.xserver = {
-        enable = true;
-        xkb.layout = "gb";
+  services = {
+    displayManager.sddm.enable = true;
+    desktopManager.plasma6.enable = true;
+    xserver.enable = true;
+    xserver.xkb.layout = "gb";
+    libinput.touchpad.naturalScrolling = true;
+    flatpak.enable = true;
+
+    pipewire = {
+      enable = true;
+      alsa.enable = true;
+      pulse.enable = true;
     };
+  };
 }

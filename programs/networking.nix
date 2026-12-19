@@ -2,7 +2,6 @@
 
 {
   environment.systemPackages = with pkgs; [
-    networkmanagerapplet
     openvpn
   ];
   networking.networkmanager = {

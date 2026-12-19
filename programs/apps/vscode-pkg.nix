@@ -28,7 +28,7 @@ let
     name = "vscode-extensions";
     paths = vscodeExtensions ++ [ extensionJsonFile ];
   };
-  
+
   pythonEnv = import ./python-env.nix { inherit pkgs; };
 
   nixWrapperScript = writeShellScript "nix-vscode-wrapper" ''
@@ -62,48 +62,47 @@ let
   wrapperScript = writeTextFile {
     name = "vscode-wrapper";
     text = ''
-      #!/usr/bin/env bash
-      set -e
+            #!/usr/bin/env bash
+            set -e
 
-      HOME_DIR="$HOME"
-      [ -d "$HOME_DIR" ] || exit 0
+            HOME_DIR="$HOME"
+            [ -d "$HOME_DIR" ] || exit 0
 
-      PYTHON="${pythonEnv}/bin/python3.13"
+            PYTHON="${pythonEnv}/bin/python3.13"
 
-      # Get site-packages of the pythonEnv
-      EXTRA_PATHS="$($PYTHON - <<'EOF'
-import site, json
-print(json.dumps(site.getsitepackages()))
-EOF
-)"
+            # Get site-packages of the pythonEnv
+            EXTRA_PATHS="$($PYTHON - <<'EOF'
+      import site, json
+      print(json.dumps(site.getsitepackages()))
+      EOF
+      )"
 
-      # ── VS Code Settings (Pylance) ─────────────
-      SETTINGS_DIR="$HOME_DIR/.config/Code/User"
-      SETTINGS_FILE="$SETTINGS_DIR/settings.json"
-      mkdir -p "$SETTINGS_DIR"
+            # ── VS Code Settings (Pylance) ─────────────
+            SETTINGS_DIR="$HOME_DIR/.config/Code/User"
+            SETTINGS_FILE="$SETTINGS_DIR/settings.json"
+            mkdir -p "$SETTINGS_DIR"
 
-      if [ ! -f "$SETTINGS_FILE" ]; then
-        cat > "$SETTINGS_FILE" <<EOF
-{
-  "workbench.colorTheme": "GitHub Dark",
-  "python.defaultInterpreterPath": "$PYTHON",
-  "python.analysis.extraPaths": $EXTRA_PATHS,
-  "python.analysis.autoImportCompletions": true,
-  "python.analysis.typeCheckingMode": "basic"
-}
-EOF
-      else
-        ${jq}/bin/jq \
-          --arg interp "$PYTHON" \
-          --argjson paths "$EXTRA_PATHS" \
-          '.["python.defaultInterpreterPath"]=$interp
-           | .["python.analysis.extraPaths"]=$paths' \
-          "$SETTINGS_FILE" > "$SETTINGS_FILE.tmp" \
-          && mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
-      fi
+            if [ ! -f "$SETTINGS_FILE" ]; then
+              cat > "$SETTINGS_FILE" <<EOF
+      {
+        "workbench.colorTheme": "GitHub Dark",
+        "python.defaultInterpreterPath": "$PYTHON",
+        "python.analysis.extraPaths": $EXTRA_PATHS,
+        "python.analysis.autoImportCompletions": true,
+        "python.analysis.typeCheckingMode": "basic"
+      }
+      EOF
+            else
+              ${jq}/bin/jq \
+                --arg interp "$PYTHON" \
+                --argjson paths "$EXTRA_PATHS" \
+                '.["python.defaultInterpreterPath"]=$interp
+                 | .["python.analysis.extraPaths"]=$paths' \
+                "$SETTINGS_FILE" > "$SETTINGS_FILE.tmp" \
+                && mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
+            fi
     '';
   };
-
 
   extensionsFlag = ''
     --add-flags "--extensions-dir ${combinedExtensionsDrv}/share/vscode/extensions"

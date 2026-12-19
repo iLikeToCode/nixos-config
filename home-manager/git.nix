@@ -4,7 +4,7 @@
   programs.git = {
     enable = true;
     settings = {
-      user.name  = "iLikeToCode";
+      user.name = "iLikeToCode";
       user.email = "archie@archiesbytes.xyz";
       push.autoSetupRemote = true;
       gitCredentialHelper = {
