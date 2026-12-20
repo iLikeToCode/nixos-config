@@ -13,7 +13,13 @@
   };
   services.tailscale.enable = true;
   services.resolved.enable = true;
-  networking.firewall.trustedInterfaces = [ "tailscale0" ];
-  networking.firewall.checkReversePath = "loose";
+  networking.firewall = {
+    enable = true;
+    extraInputRules = ''
+      udp sport 10024 accept
+    '';
+    trustedInterfaces = [ "tailscale0" ];
+    checkReversePath = "loose";
+  };
   networking.nftables.enable = true;
 }
