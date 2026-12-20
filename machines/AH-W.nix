@@ -20,13 +20,6 @@
   networking.nat.enable = true;
   networking.nat.externalInterface = "enp5s0";
 
-  # XRDP needs an X11 session. Local Plasma runs on Wayland.
-  services.xrdp = {
-    enable = true;
-    defaultWindowManager = "${pkgs.icewm}/bin/icewm-session";
-  };
-  services.openssh.enable = true;
-
   systemd.targets.sleep.enable = false;
   systemd.targets.suspend.enable = false;
   systemd.targets.hibernate.enable = false;

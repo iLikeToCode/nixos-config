@@ -32,12 +32,6 @@
     }
   ];
 
-  services.avahi = {
-    enable = true;
-    nssmdns4 = true;
-    openFirewall = true;
-  };
-
   services.printing = {
     enable = true;
     drivers = with pkgs; [
@@ -73,7 +67,7 @@
 
     clean = {
       enable = true;
-      extraArgs = "--keep 5";
+      extraArgs = "--keep 3";
     };
   };
 
@@ -107,14 +101,6 @@
     useXkbConfig = true;
   };
 
-  programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = true;
-    dedicatedServer.openFirewall = true;
-  };
-
-  programs.gamemode.enable = true;
-
   environment.systemPackages = with pkgs; [
     # Development
     arduino-cli
@@ -136,7 +122,6 @@
     libreoffice
     p3x-onenote
     slack
-    slack-term
     teams-for-linux
     telegram-desktop
     whatsapp-electron
@@ -145,10 +130,8 @@
     blender
     davinci-resolve
     lorien
-    netflix
     nixpkgs-unstable.legacyPackages.x86_64-linux.qlcplus
     openscad
-    piper-tts
     prismlauncher
     spotifywm
     vlc
@@ -157,7 +140,6 @@
 
     # Networking and remote access
     cifs-utils
-    kdePackages.krdc
     proton-vpn
     trayscale
     virt-viewer
@@ -167,6 +149,7 @@
     idevicerestore
     ifuse
     libimobiledevice
+    ifuse
     pavucontrol
     pciutils
     ripgrep
@@ -174,19 +157,7 @@
     usbutils
     vim
     wget
-    xf86_input_wacom
   ];
-
-  services.xserver.wacom.enable = true;
-
-  environment.etc."X11/xorg.conf.d/99-huion.conf".text = ''
-    Section "InputClass"
-      Identifier "Huion H420 Wacom Override"
-      MatchProduct "HUION H420"
-      MatchDevicePath "/dev/input/event*"
-      Driver "wacom"
-    EndSection
-  '';
 
   environment.variables = {
     RUSTICL_ENABLE = "radeonsi";
@@ -202,8 +173,6 @@
     enable = true;
     package = pkgs.usbmuxd2;
   };
-
-  services.udisks2.enable = true;
 
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ATTR{idVendor}=="0403", ATTR{idProduct}=="6001", MODE="0666"
