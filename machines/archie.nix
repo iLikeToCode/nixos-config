@@ -157,6 +157,8 @@
     usbutils
     vim
     wget
+    
+    wl-clipboard
   ];
 
   environment.variables = {
