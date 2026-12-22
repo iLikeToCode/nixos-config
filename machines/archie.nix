@@ -159,6 +159,7 @@
     wget
     
     wl-clipboard
+    jellyfin-desktop
   ];
 
   environment.variables = {
