@@ -160,6 +160,7 @@
     
     wl-clipboard
     jellyfin-desktop
+    intellij-idea-oss
   ];
 
   environment.variables = {
