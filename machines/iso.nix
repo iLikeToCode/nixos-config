@@ -13,6 +13,8 @@
   programs.bash.interactiveShellInit = ''
     if [[ $(tty) == /dev/tty1 && ! -e /run/installer-started ]]; then
       touch /run/installer-started
+      echo "Network interfaces and addresses"
+      ${pkgs.iproute2}/bin/ip a
       echo "Run nmtui to connect Wi-Fi. Run /etc/setup.sh to retry."
       read -rp "Open network settings first? [y/N] " wifi
       if [[ $wifi == [yY] ]]; then nmtui; fi

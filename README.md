@@ -24,12 +24,14 @@ before changing boot settings.
 Use a UEFI machine, a separate installer USB and a working Internet connection.
 Boot with Secure Boot disabled for installation and the first boot.
 
-1. Connect to the network. Use `nmtui` if needed. The installer starts on tty1.
+1. Review the `ip a` overview on tty1. Open `nmtui` if needed to connect.
    To retry before formatting, run `/etc/setup.sh`.
 2. Choose a trusted branch (default master), then ah-w, ah-l or ah-al.
-   Confirm the configured account name, currently `archie`.
-3. Check the disk model, size and partitions. Enter the full device path and
-   confirm the wipe. Disko may also request confirmation.
+   Press Enter to accept the configured account name, currently `archie`.
+3. Check the disk model, size and partitions. Enter accepts a single bracketed
+   default for the branch, username or disk. A disk is suggested only when one
+   eligible non-removable, non-USB disk is found. Otherwise enter the device
+   path or name. Type the full erase confirmation to proceed. Disko may also request confirmation.
 4. After installation, enter and repeat the user's password. The account has
    sudo access. No separate root password is set.
 5. Run `reboot`, remove the USB, sign in and reconnect to Wi-Fi.
