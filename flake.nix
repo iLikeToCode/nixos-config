@@ -92,20 +92,12 @@
 
       legacyPackages.${system} = import ./. { inherit pkgs; };
       packages.${system} = inputs.self.legacyPackages.${system} // {
-        mixing-station = (import inputs.nixpkgs-unstable {
-          inherit system;
-          config.allowUnfree = true;
-        }).mixing-station.overrideAttrs (final: _: {
-          # The upstream 3.3.0 archive no longer matches the nixpkgs hash.
-          version = "3.3.1";
-          src = pkgs.fetchzip {
-            name = "mixing-station-pc-${final.version}.zip";
-            url = "https://mixingstation.app/backend/api/web/download/archive/mixing-station-pc/update/${final.version}";
-            extension = "zip";
-            stripRoot = false;
-            hash = "sha256-ltx5JgMBmdBCBzNTrrBwMBQTTtlOKruA4/kU6g+PRQI=";
-          };
-        });
+        mixing-station = pkgs.callPackage ./programs/packages/mixing-station.nix {
+          mixing-station = (import inputs.nixpkgs-unstable {
+            inherit system;
+            config.allowUnfree = true;
+          }).mixing-station;
+        };
         disko = inputs.disko.packages.${system}.disko;
         python-env = pkgs.callPackage ./programs/apps/python-env.nix { };
       };
