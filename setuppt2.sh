@@ -1,117 +1,62 @@
 #!/usr/bin/env bash
-set -Eeuo pipefail
-
-#-------------------------
-# Helpers
-#-------------------------
-require_root() {
-    if [[ $EUID -ne 0 ]]; then
-        echo "You are not ROOT, rerunning with sudo..."
-        exec sudo bash "$0" "$@"
+set -euo pipefail
+fail() { echo "$*" >&2; exit 1; }
+[[ $EUID == 0 ]] || exec sudo bash "$0" "$@"
+[[ -d /sys/firmware/efi && -e /iso ]] || fail "Boot the NixOS installer in UEFI mode."
+export NIX_CONFIG="experimental-features = nix-command flakes"
+if [[ ${1:-} != --checkout ]]; then
+  read -rp "Git branch [master]: " branch
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  git clone --depth 1 --branch "${branch:-master}" \
+    https://github.com/iLikeToCode/nixos-config "$work/config"
+  cd "$work/config"
+  git log -1 --oneline
+  # Even older ISOs only need Git and Nix. Use this revision's installer and tools.
+  nix shell .#disko -c bash ./setuppt2.sh --checkout
+  exit
+fi
+read -rp "Machine (ah-w, ah-l, ah-al): " host
+case "$host" in ah-w|ah-l|ah-al) ;; *) fail "Unknown machine." ;; esac
+flake=".#nixosConfigurations.$host.config"
+account=$(nix eval --raw "$flake.users.users" --apply '
+  users: let names = builtins.filter (n: users.${n}.isNormalUser) (builtins.attrNames users);
+  in assert builtins.length names == 1; builtins.head names')
+read -rp "Confirm the configured username ($account): " name
+[[ $name == "$account" ]] || fail "Username does not match this configuration."
+echo "Checking system before making changes..."
+nix build --dry-run --no-link "$flake.system.build.toplevel"
+lsblk -o PATH,TYPE,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
+read -rp "Whole disk to ERASE (e.g. /dev/nvme0n1): " disk
+[[ $disk =~ ^/dev/(sd[a-z]+|vd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$ && -b $disk ]] ||
+  fail "Expected a whole disk."
+check_disk() {
+  [[ $(lsblk -dnro TYPE "$disk") == disk && $(lsblk -dnro RO "$disk") == 0 ]] ||
+    fail "Not a writable disk."
+  local mounts types
+  mounts=$(lsblk -nrpo MOUNTPOINTS "$disk")
+  types=$(lsblk -nro TYPE "$disk")
+  [[ ! $mounts =~ [^[:space:]] && $types =~ ^disk([[:space:]]part)*$ ]] ||
+    fail "Disk is mounted or in use."
+  ! mountpoint -q /mnt || fail "/mnt is already mounted."
+  local path label
+  while read -r path label; do
+    if [[ $label == boot || $label == nixos ]]; then
+      [[ $(lsblk -dnro PKNAME "$path") == "${disk##*/}" ]] ||
+        fail "Another disk has label $label. Disconnect it first."
     fi
+  done < <(lsblk -nrpo PATH,LABEL)
 }
-
-prompt_nonempty() {
-    local var prompt secret=false
-    prompt="$1"
-    [[ "${2:-}" == "secret" ]] && secret=true
-
-    while :; do
-        if $secret; then
-            read -rsp "$prompt" var
-            echo
-        else
-            read -rp "$prompt" var
-        fi
-
-        [[ -n "$var" ]] && { echo "$var"; return; }
-        echo "Input cannot be empty, try again."
-    done
-}
-
-#-------------------------
-# Root check
-#-------------------------
-require_root "$@"
-
-#-------------------------
-# User Input
-#-------------------------
-hostname="$(prompt_nonempty 'Hostname: ')"
-ROOT_PASSWORD="$(prompt_nonempty 'Root Password: ' secret)"
-
-read -rp "Config (default: ah-w): " config
-config="${config:-ah-w}"
-
-read -rp "Branch (default: master): " branch
-branch="${branch:-master}"
-
-#-------------------------
-# Disk Selection
-#-------------------------
-lsblk
-read -rp "Which Drive? (e.g. sda, /dev/sda, nvme0n1): " drive
-[[ "$drive" != /dev/* ]] && drive="/dev/$drive"
-
-echo "Partitioning $drive..."
-
-#-------------------------
-# Partitioning
-#-------------------------
-parted -s $drive -- mklabel gpt
-parted -s $drive -- mkpart ESP fat32 1MiB 2049MiB
-parted -s $drive -- set 1 esp on
-parted -s $drive -- mkpart root ext4 2050MiB -8GiB
-parted -s $drive -- mkpart swap linux-swap -8GiB 100%
-
-partprobe "$drive"
-udevadm settle
-sleep 1
-
-#-------------------------
-# Device suffix handling
-#-------------------------
-suffix=""
-[[ "$drive" =~ (nvme|mmcblk) ]] && suffix="p"
-
-boot="${drive}${suffix}1"
-root="${drive}${suffix}2"
-swap="${drive}${suffix}3"
-
-#-------------------------
-# Formatting
-#-------------------------
-echo "Formatting disks..."
-mkfs.fat -F32 -n boot "$boot"
-mkfs.ext4 -F -L nixos "$root"
-mkswap -f -L swap "$swap"
-
-#-------------------------
-# Mounting
-#-------------------------
-echo "Mounting disks..."
-sleep 2
-mount /dev/disk/by-label/nixos /mnt
-mkdir -p /mnt/boot
-mount /dev/disk/by-label/boot /mnt/boot
-swapon "$swap"
-
-#-------------------------
-# Install
-#-------------------------
-echo "Installing system..."
-mkdir -p /mnt/etc
-git clone --depth 1 --branch "$branch" \
-    https://github.com/iLikeToCode/nixos-config \
-    /mnt/etc/nixos
-
-nixos-install --flake "/mnt/etc/nixos#$config" --no-root-password
-
-echo "root:$ROOT_PASSWORD" | nixos-enter -c "chpasswd"
-
-#-------------------------
-# Reboot
-#-------------------------
-echo "Rebooting in 5 seconds..."
-sleep 5
-reboot
+check_disk
+disko --dry-run --mode destroy,format,mount --argstr device "$disk" ./installer/disk.nix
+read -rp "All partitions and data will be lost. Type ERASE $disk to continue: " confirm
+[[ $confirm == "ERASE $disk" ]] || fail "Cancelled."
+check_disk
+disko --mode destroy,format,mount --argstr device "$disk" ./installer/disk.nix
+mountpoint -q /mnt && mountpoint -q /mnt/boot || fail "Missing target mounts."
+mkdir -p /mnt/etc/nixos
+cp -a ./. /mnt/etc/nixos/
+nixos-install --flake "/mnt/etc/nixos#$host" --no-root-password
+echo "Set the password for $account (also used for sudo)."
+until nixos-enter --root /mnt -c "passwd $account"; do echo "Password setup failed. Retry."; done
+echo "Installation complete. Run reboot and remove the installer USB."

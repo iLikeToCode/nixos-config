@@ -1,3 +1,7 @@
-curl -o ./setuppt2.sh -L https://raw.githubusercontent.com/iLikeToCode/nixos-config/refs/heads/master/setuppt2.sh
-chmod +x ./setuppt2.sh
-./setuppt2.sh
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+curl -fsSL --retry 3 -o "$work/setuppt2.sh" \
+  https://raw.githubusercontent.com/iLikeToCode/nixos-config/master/setuppt2.sh
+bash "$work/setuppt2.sh"

@@ -6,11 +6,13 @@ on:
       - master
     paths:
       - machines/iso.nix
+      - setup.sh
       - .github/workflows/iso.yml
 
   pull_request:
     paths:
       - machines/iso.nix
+      - setup.sh
       - .github/workflows/iso.yml
 
   workflow_dispatch:
