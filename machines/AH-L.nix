@@ -1,4 +1,6 @@
 {
+  environment.systemPackages = [ pkgs.discord ];
+
   hardware.enableRedistributableFirmware = true;
 
   systemd.targets.suspend.enable = false;
